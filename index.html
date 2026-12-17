@@ -3,22 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>M-VAVE SMK-25 II — MIDI Studio v3.3.2</title>
+  <title>M-VAVE SMK-25 II — MIDI Studio v3.3.3</title>
   <style>
-    :root {
-      --bg: #0b0e14;
-      --panel: #141923;
-      --panel-2: #1c2433;
-      --border: #2a3447;
-      --text: #e8eef7;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --yellow: #eab308;
-      --blue: #3b82f6;
-      --pink: #ec4899;
-      --cyan: #06b6d4;
-    }
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
       margin: 0;
@@ -274,10 +260,10 @@
 <body>
 
   <div class="topbar">
-    <div class="brand">M-VAVE SMK-25 II Studio <span>v3.3.2</span></div>
+    <div class="brand">M-VAVE SMK-25 II Studio <span>v3.3.3</span></div>
     <div class="actions">
-      <button id="btnAudio" class="btn-audio" type="button">1. WŁĄCZ DŹWIĘK</button>
-      <button id="btnMidi" class="btn-midi" type="button">2. POŁĄCZ MIDI</button>
+      <button id="btnAudio" class="btn-audio" type="button" onclick="window.studioStartAudio && window.studioStartAudio()">1. WŁĄCZ DŹWIĘK</button>
+      <button id="btnMidi" class="btn-midi" type="button" onclick="window.studioConnectMidi && window.studioConnectMidi()">2. POŁĄCZ MIDI</button>
       <button id="btnLearnPads" class="btn-learn" type="button">3. MAPUJ PADY</button>
       <button id="btnLearnKnobs" class="btn-learn" type="button">4. MAPUJ KNOBS</button>
       <button id="btnSeqPlay" class="btn-play" type="button">▶ PLAY / ■ STOP</button>
@@ -363,7 +349,7 @@
         <div class="card-title">MIDI Monitor</div>
         <button id="btnClearLog" type="button" style="padding:4px 8px;font-size:11px;">Wyczyść log</button>
       </div>
-      <div id="midiLog" class="monitor">Strona załadowana poprawnie. Kliknij „1. WŁĄCZ DŹWIĘK”, a potem „2. POŁĄCZ MIDI”.</div>
+      <div id="midiLog" class="monitor">Strona v3.3.3 załadowana. Kliknij „1. WŁĄCZ DŹWIĘK”, a potem „2. POŁĄCZ MIDI”.</div>
     </div>
   </div>
 
@@ -831,6 +817,7 @@
   }
 
   async function connectMidi() {
+    logMidi('Kliknięto POŁĄCZ MIDI...');
     ensureAudio();
     const pill = document.getElementById('statusMidi');
     const btn = document.getElementById('btnMidi');
@@ -856,6 +843,14 @@
       logMidi(`Błąd Web MIDI: ${err.message}`);
     }
   }
+
+  window.studioStartAudio = function () {
+    logMidi('Kliknięto WŁĄCZ DŹWIĘK...');
+    ensureAudio();
+    noteOn(60, 90);
+    setTimeout(() => noteOff(60), 180);
+  };
+  window.studioConnectMidi = connectMidi;
 
   function onMidiMsg(ev, portName) {
     const [status, d1, d2] = ev.data;
@@ -899,8 +894,7 @@
     }
   }
 
-  // Bind UI safely
-  document.getElementById('btnAudio')?.addEventListener('click', () => { ensureAudio(); noteOn(60, 90); setTimeout(() => noteOff(60), 180); });
+  document.getElementById('btnAudio')?.addEventListener('click', window.studioStartAudio);
   document.getElementById('btnMidi')?.addEventListener('click', connectMidi);
   document.getElementById('btnLearnPads')?.addEventListener('click', (e) => {
     learningMode = learningMode === 'pads' ? null : 'pads';
@@ -922,4 +916,59 @@
   });
   document.getElementById('btnResetKnobs')?.addEventListener('click', () => {
     KNOBS.forEach(k => knobMap[k.key] = k.cc);
-    saveKnobMap(); renderKnobs
+    saveKnobMap(); renderKnobs(); logMidi('Zresetowano mapę pokręteł CC.');
+  });
+  document.getElementById('waveSelect')?.addEventListener('change', e => params.wave = e.target.value);
+  document.getElementById('masterVol')?.addEventListener('input', e => {
+    params.master = parseFloat(e.target.value);
+    if (masterGain && ctx) masterGain.gain.setTargetAtTime(params.master, ctx.currentTime, 0.02);
+  });
+  document.getElementById('btnArp')?.addEventListener('click', (e) => {
+    arpOn = !arpOn;
+    e.currentTarget.textContent = arpOn ? 'ARP: WŁ' : 'ARP: WYŁ';
+    e.currentTarget.classList.toggle('active', arpOn);
+    if (!arpOn) stopArpLoop();
+  });
+  document.getElementById('bpmSlider')?.addEventListener('input', e => {
+    const v = document.getElementById('bpmVal');
+    if (v) v.textContent = e.target.value;
+  });
+  document.getElementById('btnSeqPlay')?.addEventListener('click', toggleSeq);
+  document.getElementById('btnSeqClear')?.addEventListener('click', () => { seqData.forEach(r => r.fill(false)); renderSeq(); });
+  document.getElementById('btnSeqDemo')?.addEventListener('click', () => {
+    seqData.forEach(r => r.fill(false));
+    [0,4,8,12].forEach(i => seqData[0][i] = true);
+    [4,12].forEach(i => seqData[1][i] = true);
+    [0,2,4,6,8,10,12,14].forEach(i => seqData[3][i] = true);
+    seqData[4][14] = true;
+    renderSeq();
+  });
+  document.getElementById('btnClearLog')?.addEventListener('click', () => { if (logEl) logEl.innerHTML = ''; });
+
+  const pressedPC = new Set();
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    const k = e.key.toLowerCase();
+    const pad = PADS.find(p => p.key === k);
+    if (pad) { playPadSound(pad.id); return; }
+    if (PC_KEYS[k] !== undefined && !pressedPC.has(k)) {
+      pressedPC.add(k);
+      handleNoteInput(PC_KEYS[k], 100, true);
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (PC_KEYS[k] !== undefined) {
+      pressedPC.delete(k);
+      handleNoteInput(PC_KEYS[k], 0, false);
+    }
+  });
+
+  try { renderKnobs(); } catch (e) { logMidi('Błąd renderKnobs: ' + e.message); }
+  try { renderPads(); } catch (e) { logMidi('Błąd renderPads: ' + e.message); }
+  try { renderPiano(); } catch (e) { logMidi('Błąd renderPiano: ' + e.message); }
+  try { renderSeq(); } catch (e) { logMidi('Błąd renderSeq: ' + e.message); }
+})();
+</script>
+</body>
+</html>
