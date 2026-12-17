@@ -2,973 +2,779 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>M-VAVE SMK-25 II — MIDI Studio v3.3.3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M-VAVE SMK-25 II — MIDI Studio</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    html, body {
+    * { box-sizing: border-box; user-select: none; }
+    body {
       margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background-color: #0b0e14;
-      color: #e8eef7;
-      padding-bottom: 40px;
+      padding: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f131a;
+      color: #f3f4f6;
     }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: #111622;
-      border-bottom: 2px solid #2a3447;
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand {
-      font-weight: 800;
-      font-size: 15px;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand span {
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    button {
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 9px 13px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    button:active { transform: scale(0.97); }
-    .btn-audio { background: #15803d; border-color: #4ade80; }
-    .btn-audio.active { background: #22c55e; color: #052e16; }
-    .btn-midi { background: #1d4ed8; border-color: #60a5fa; }
-    .btn-midi.active { background: #2563eb; border-color: #93c5fd; }
-    .btn-learn { background: #a16207; border-color: #facc15; }
-    .btn-learn.active { background: #eab308; color: #1c1917; }
-    .btn-play { background: #0f766e; border-color: #2dd4bf; }
-    .btn-play.active { background: #dc2626; border-color: #f87171; }
-    .btn-danger { background: #991b1b; border-color: #f87171; }
-
-    .container {
-      max-width: 1180px;
-      margin: 14px auto;
-      padding: 0 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .card {
-      background: #141923;
-      border: 1px solid #2a3447;
-      border-radius: 12px;
+    .wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .box {
+      background: #181e29;
+      border: 1px solid #2c3547;
+      border-radius: 10px;
       padding: 12px;
     }
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .card-title {
-      font-size: 13px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: #cbd5e1;
-    }
-    .status-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; }
-    .pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #f8fafc;
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .between { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #9ca3af; }
+    button {
+      background: #283244;
+      color: #fff;
+      border: 1px solid #3f4d66;
+      border-radius: 7px;
+      padding: 8px 12px;
       font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .pill.ok { color: #86efac; border-color: #22c55e; }
-    .pill.warn { color: #fde047; border-color: #eab308; }
-    .pill.err { color: #fca5a5; border-color: #ef4444; }
+    button:hover { background: #344158; }
+    button.on { background: #16a34a; border-color: #22c55e; color: #fff; }
+    button.learn { background: #eab308; border-color: #fde047; color: #111; }
+    button.lang { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
 
-    .knobs-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 10px;
+    .pads { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 8px; min-height: 64px; }
+    @media (max-width: 720px) { .pads { grid-template-columns: repeat(4, 1fr); } }
+    .pad {
+      height: 64px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 700;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: transform 0.06s ease, filter 0.06s ease;
     }
-    .knob-box {
-      background: #1c2433;
-      border: 1px solid #2a3447;
-      border-radius: 10px;
+    .pad.blue { background: #2563eb; }
+    .pad.pink { background: #db2777; }
+    .pad.hit { filter: brightness(1.5); transform: scale(0.95); }
+    .pad.pick { outline: 3px solid #facc15; }
+    .pad small { font-size: 10px; opacity: 0.9; }
+
+    .knobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; min-height: 76px; }
+    .knob {
+      background: #0f131a;
+      border: 1px solid #2c3547;
+      border-radius: 8px;
       padding: 8px;
       text-align: center;
       cursor: pointer;
     }
-    .knob-box.learning { border-color: #facc15; background: #422006; }
-    .knob-label { font-size: 11px; font-weight: 800; color: #f8fafc; margin-bottom: 4px; }
-    .knob-val { font-size: 11px; color: #22d3ee; font-weight: 700; margin-top: 2px; }
-    .knob-cc { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-    input[type="range"] { width: 100%; cursor: pointer; }
+    .knob.pick { border-color: #facc15; background: #2b240c; }
+    .knob label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .knob input { width: 100%; cursor: pointer; }
+    .knob small { display: block; font-size: 11px; color: #9ca3af; margin-top: 2px; }
+    .knob .val { color: #38bdf8; font-weight: 800; }
 
-    .pads-grid {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
+    .piano-wrap { overflow-x: auto; }
+    .piano { position: relative; display: flex; height: 130px; min-width: 680px; }
+    .wk {
+      flex: 1; height: 100%; background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8;
+      border-radius: 0 0 6px 6px; display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 6px; font-size: 11px; font-weight: 700; cursor: pointer; position: relative; z-index: 1;
     }
-    @media (max-width: 760px) {
-      .pads-grid { grid-template-columns: repeat(4, 1fr); }
+    .wk.on { background: #38bdf8; color: #fff; }
+    .bk {
+      position: absolute; top: 0; width: 4.1%; height: 58%; background: #0f172a; color: #f8fafc;
+      border: 1px solid #475569; border-radius: 0 0 5px 5px; z-index: 2; transform: translateX(-50%);
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: 10px; cursor: pointer;
     }
-    .pad {
-      min-height: 76px;
-      border-radius: 10px;
-      border: 2px solid transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 6px;
-      color: #ffffff;
-      cursor: pointer;
-      touch-action: none;
-    }
-    .pad.blue { background: #1d4ed8; border-color: #60a5fa; }
-    .pad.pink { background: #be185d; border-color: #f472b6; }
-    .pad.hit { filter: brightness(1.5); transform: scale(0.95); }
-    .pad.learning { border-color: #facc15 !important; background: #854d0e !important; }
-    .pad-id { font-size: 13px; font-weight: 900; }
-    .pad-name { font-size: 10px; margin-top: 2px; }
-    .pad-meta { font-size: 9px; opacity: 0.85; margin-top: 3px; }
-
-    .controls-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; }
-    select {
-      background: #1e293b;
-      color: #ffffff;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-weight: 600;
-    }
+    .bk.on { background: #f472b6; color: #fff; }
 
     .seq-wrap { overflow-x: auto; }
-    .seq-grid {
-      display: grid;
-      grid-template-columns: 84px repeat(16, minmax(22px, 1fr));
-      gap: 4px;
-      align-items: center;
-      min-width: 560px;
-    }
-    .seq-label { font-size: 11px; font-weight: 700; color: #e2e8f0; }
-    .seq-step {
-      height: 22px;
-      border-radius: 4px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      cursor: pointer;
-    }
-    .seq-step.beat { border-left: 2px solid #94a3b8; }
-    .seq-step.on { background: #3b82f6; border-color: #93c5fd; }
-    .seq-step.current { outline: 2px solid #facc15; }
+    .seq { display: grid; grid-template-columns: 82px repeat(16, 1fr); gap: 4px; min-width: 540px; align-items: center; }
+    .st { height: 20px; border-radius: 4px; background: #252e3f; border: 1px solid #3a4760; cursor: pointer; }
+    .st.on { background: #2563eb; border-color: #60a5fa; }
+    .st.now { outline: 2px solid #facc15; }
 
-    .piano-wrap { overflow-x: auto; padding-bottom: 4px; }
-    .piano {
-      position: relative;
-      display: flex;
-      height: 150px;
-      min-width: 720px;
-      background: #0f172a;
-      touch-action: none;
+    select, input[type="number"] {
+      background: #0f131a; color: #fff; border: 1px solid #3f4d66; border-radius: 6px; padding: 5px 8px;
     }
-    .key-white {
-      flex: 1;
-      height: 100%;
-      background: #f8fafc;
-      border: 1px solid #64748b;
-      border-radius: 0 0 6px 6px;
-      position: relative;
-      z-index: 1;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      padding-bottom: 6px;
-      color: #0f172a;
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-      touch-action: none;
-    }
-    .key-white.active { background: #3b82f6; color: #ffffff; }
-    .key-black {
-      position: absolute;
-      top: 0;
-      height: 58%;
-      width: 4.1%;
-      background: #090d16;
-      border: 1px solid #475569;
-      border-radius: 0 0 5px 5px;
-      z-index: 2;
-      color: #e2e8f0;
-      font-size: 9px;
-      font-weight: 700;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      padding-bottom: 6px;
-      cursor: pointer;
-      touch-action: none;
-      transform: translateX(-50%);
-    }
-    .key-black.active { background: #db2777; color: #ffffff; }
-
-    .monitor {
-      font-family: monospace;
-      font-size: 12px;
-      background: #05080f;
-      border: 1px solid #2a3447;
-      border-radius: 8px;
-      padding: 8px 10px;
-      color: #86efac;
-      max-height: 120px;
-      overflow-y: auto;
-      line-height: 1.5;
+    .log {
+      background: #0a0d12; border: 1px solid #2c3547; border-radius: 8px; padding: 8px 10px;
+      font-family: ui-monospace, monospace; font-size: 12px; color: #4ade80; max-height: 120px; overflow-y: auto;
     }
   </style>
 </head>
 <body>
-
-  <div class="topbar">
-    <div class="brand">M-VAVE SMK-25 II Studio <span>v3.3.3</span></div>
-    <div class="actions">
-      <button id="btnAudio" class="btn-audio" type="button" onclick="window.studioStartAudio && window.studioStartAudio()">1. WŁĄCZ DŹWIĘK</button>
-      <button id="btnMidi" class="btn-midi" type="button" onclick="window.studioConnectMidi && window.studioConnectMidi()">2. POŁĄCZ MIDI</button>
-      <button id="btnLearnPads" class="btn-learn" type="button">3. MAPUJ PADY</button>
-      <button id="btnLearnKnobs" class="btn-learn" type="button">4. MAPUJ KNOBS</button>
-      <button id="btnSeqPlay" class="btn-play" type="button">▶ PLAY / ■ STOP</button>
+<div class="wrap">
+  <div class="box between" style="margin-bottom:0;">
+    <strong id="tTitle">M-VAVE SMK-25 II (v14)</strong>
+    <div class="row">
+      <button id="bAudio" type="button">1. Włącz dźwięk</button>
+      <button id="bMidi" type="button">2. Połącz MIDI</button>
+      <button id="bLearnPad" type="button">Mapuj pady</button>
+      <button id="bLearnKnob" type="button">Mapuj pokrętła</button>
+      <button id="bSeq" type="button">Play / Stop</button>
+      <button id="bLang" type="button" class="lang">PL / RU</button>
     </div>
   </div>
 
-  <div class="container">
-    <div class="card">
-      <div class="status-row">
-        <div id="statusAudio" class="pill warn">AUDIO: WYŁĄCZONE (kliknij 1. WŁĄCZ DŹWIĘK)</div>
-        <div id="statusMidi" class="pill warn">MIDI: NIEPOŁĄCZONE</div>
-        <div id="statusHint" class="pill">PC: 1–8 (P1–P8), Z–, (FX1–FX8), A–P (pianino)</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">8 Pokręteł (MIDI Learn CC)</div>
-        <button id="btnResetKnobs" class="btn-danger" type="button" style="padding:5px 9px;font-size:11px;">Resetuj Knobs</button>
-      </div>
-      <div id="knobsGrid" class="knobs-grid"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Pady — Niebieskie (P1–P8) &amp; Różowe (FX1–FX8)</div>
-        <button id="btnResetPads" class="btn-danger" type="button" style="padding:5px 9px;font-size:11px;">Resetuj Mapę Padów</button>
-      </div>
-      <div id="bluePads" class="pads-grid"></div>
-      <div id="pinkPads" class="pads-grid"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">Syntezator &amp; Arpeggiator</div>
-        <div class="controls-row">
-          <label>Fala:
-            <select id="waveSelect">
-              <option value="sawtooth">Sawtooth</option>
-              <option value="square">Square</option>
-              <option value="triangle">Triangle</option>
-              <option value="sine">Sine</option>
-            </select>
-          </label>
-          <label>Master: <input id="masterVol" type="range" min="0" max="1" step="0.01" value="0.7" style="width:90px;vertical-align:middle;"></label>
-          <button id="btnArp" type="button">ARP: WYŁ</button>
-          <select id="arpMode">
-            <option value="up">UP</option>
-            <option value="down">DOWN</option>
-            <option value="updown">UP-DOWN</option>
-            <option value="random">RANDOM</option>
-          </select>
-          <select id="arpRate">
-            <option value="1">1/4</option>
-            <option value="2" selected>1/8</option>
-            <option value="4">1/16</option>
-          </select>
-        </div>
-      </div>
-      <div class="piano-wrap">
-        <div id="piano" class="piano"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">16-Krokowy Sekwencer (P1–P8)</div>
-        <div class="controls-row">
-          <label>BPM: <strong id="bpmVal">120</strong>
-            <input id="bpmSlider" type="range" min="60" max="180" value="120" style="width:110px;vertical-align:middle;">
-          </label>
-          <button id="btnSeqDemo" type="button">DEMO</button>
-          <button id="btnSeqClear" class="btn-danger" type="button">WYCZYŚĆ</button>
-        </div>
-      </div>
-      <div class="seq-wrap">
-        <div id="seqGrid" class="seq-grid"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">MIDI Monitor</div>
-        <button id="btnClearLog" type="button" style="padding:4px 8px;font-size:11px;">Wyczyść log</button>
-      </div>
-      <div id="midiLog" class="monitor">Strona v3.3.3 załadowana. Kliknij „1. WŁĄCZ DŹWIĘK”, a potem „2. POŁĄCZ MIDI”.</div>
-    </div>
+  <div class="box row" style="font-size:13px;gap:16px;">
+    <span id="sAudio">Audio: wyłączone</span>
+    <span id="sMidi">MIDI: niepołączone</span>
+    <span id="sPc">Klawiatura PC: 1–8 (P1–P8), Z–, (FX1–FX8), A–P (klawisze)</span>
   </div>
+
+  <div class="box">
+    <div class="between"><h3 id="tLog">Log MIDI na żywo</h3><button id="bClearLog" type="button">Wyczyść</button></div>
+    <div id="log" class="log">Kliknij „1. Włącz dźwięk”, potem „2. Połącz MIDI”.</div>
+  </div>
+
+  <div class="box">
+    <div class="between">
+      <h3 id="tPads">Pady (Niebieskie: 40–43, 48–51 | Różowe: 36–39, 44–46, 43)</h3>
+      <button id="bResetPads" type="button">Resetuj pady</button>
+    </div>
+    <div id="bluePads" class="pads"></div>
+    <div id="pinkPads" class="pads"></div>
+  </div>
+
+  <div class="box">
+    <div class="between">
+      <h3 id="tKnobs">8 pokręteł (CC 30–37)</h3>
+      <button id="bResetKnobs" type="button">Resetuj pokrętła</button>
+    </div>
+    <div id="knobs" class="knobs"></div>
+  </div>
+
+  <div class="box">
+    <div class="between">
+      <h3 id="tSynth">Syntezator i Arpeggiator</h3>
+      <div class="row" style="font-size:13px;">
+        <label><span id="lWave">Fala</span>:
+          <select id="wave">
+            <option value="sawtooth">Sawtooth</option>
+            <option value="square">Square</option>
+            <option value="triangle">Triangle</option>
+            <option value="sine">Sine</option>
+          </select>
+        </label>
+        <label><span id="lVol">Głośność</span>: <input id="vol" type="range" min="0" max="1" step="0.01" value="0.75" style="width:85px;vertical-align:middle;"></label>
+        <button id="bArp" type="button">Arp: WYŁ</button>
+        <select id="arpMode">
+          <option value="up">UP</option>
+          <option value="down">DOWN</option>
+          <option value="updown">UP-DOWN</option>
+          <option value="random">RANDOM</option>
+        </select>
+        <select id="arpRate">
+          <option value="1">1/4</option>
+          <option value="2" selected>1/8</option>
+          <option value="4">1/16</option>
+        </select>
+      </div>
+    </div>
+    <div class="piano-wrap"><div id="piano" class="piano"></div></div>
+  </div>
+
+  <div class="box">
+    <div class="between">
+      <h3 id="tSeq">Sekwencer 16 kroków (P1–P8)</h3>
+      <div class="row" style="font-size:13px;">
+        <label>BPM: <input id="bpm" type="number" min="60" max="180" value="120" style="width:68px;"></label>
+        <button id="bDemo" type="button">Demo</button>
+        <button id="bClearSeq" type="button">Wyczyść</button>
+      </div>
+    </div>
+    <div class="seq-wrap"><div id="seq" class="seq"></div></div>
+  </div>
+</div>
 
 <script>
-(function () {
-  const logEl = document.getElementById('midiLog');
-  function logMidi(msg) {
-    if (!logEl) return;
-    const t = new Date().toLocaleTimeString('pl-PL');
-    logEl.innerHTML = `[${t}] ${msg}<br>` + logEl.innerHTML.split('<br>').slice(0, 20).join('<br>');
+let lang = 'pl';
+const I18N = {
+  pl: {
+    pageTitle: 'M-VAVE SMK-25 II — MIDI Studio',
+    title: 'M-VAVE SMK-25 II (v14)',
+    audioOff: '1. Włącz dźwięk',
+    audioOn: '1. Dźwięk: WŁ',
+    midiBtn: '2. Połącz MIDI',
+    learnPad: 'Mapuj pady',
+    learnKnob: 'Mapuj pokrętła',
+    seqBtn: 'Play / Stop',
+    statusAudioOff: 'Audio: wyłączone',
+    statusAudioOn: (state) => `Audio: aktywne (${state})`,
+    statusMidiOff: 'MIDI: niepołączone',
+    statusMidiConnecting: 'MIDI: łączenie...',
+    statusMidiNoSupport: 'MIDI: brak wsparcia',
+    statusMidiNone: 'MIDI: brak urządzeń',
+    statusMidiError: 'MIDI: błąd / odmowa',
+    statusMidiConnected: (names) => `MIDI: ${names}`,
+    pcHint: 'Klawiatura PC: 1–8 (P1–P8), Z–, (FX1–FX8), A–P (klawisze)',
+    logTitle: 'Log MIDI na żywo',
+    clearBtn: 'Wyczyść',
+    padsTitle: 'Pady (Niebieskie: 40–43, 48–51 | Różowe: 36–39, 44–46, 43)',
+    resetPads: 'Resetuj pady',
+    knobsTitle: '8 pokręteł (CC 30–37)',
+    resetKnobs: 'Resetuj pokrętła',
+    synthTitle: 'Syntezator i Arpeggiator',
+    waveLabel: 'Fala',
+    volLabel: 'Głośność',
+    arpOff: 'Arp: WYŁ',
+    arpOn: 'Arp: WŁ',
+    seqTitle: 'Sekwencer 16 kroków (P1–P8)',
+    demoBtn: 'Demo',
+    readyLog: 'Kliknij „1. Włącz dźwięk”, potem „2. Połącz MIDI”.',
+    langBtn: 'PL / RU',
+    audioClick: 'Kliknięto Włącz dźwięk...',
+    audioResumed: 'Audio wznowione.',
+    noAudioApi: 'Brak Web Audio API w tej przeglądarce.',
+    pageErr: (msg) => `Błąd strony: ${msg}`,
+    padPick: (id) => `Wybrano ${id} — uderz pad na kontrolerze.`,
+    knobPick: (lbl) => `Wybrano ${lbl} — przekręć pokrętło na kontrolerze.`,
+    midiClick: 'Kliknięto Połącz MIDI — sprawdzam Web MIDI...',
+    noMidiApi: 'Przeglądarka nie udostępnia navigator.requestMIDIAccess() (sprawdź Chrome/Edge).',
+    midiDevChange: (txt) => `Zmiana urządzeń MIDI: ${txt}`,
+    midiConnectedLog: (names) => `Połączono z: ${names}`,
+    midiNoneLog: 'Web MIDI działa, ale nie wykryto żadnego urządzenia MIDI.',
+    midiErrLog: (err) => `Błąd przy łączeniu MIDI: ${err}`,
+    padMapped: (id, d1) => `Zmapowano ${id} -> MIDI ${d1}`,
+    padHitLog: (id, d1, port) => `Pad ${id} (MIDI ${d1}) [${port}]`,
+    noteOnLog: (d1, d2, ch) => `Note ON ${d1} vel ${d2} ch ${ch}`,
+    knobMapped: (lbl, d1, d2) => `Zmapowano ${lbl} -> CC ${d1} (wartość ${d2})`,
+    ccLog: (d1, d2, ch, hits) => `CC ${d1} = ${d2} (ch ${ch})${hits ? ' -> ' + hits : ''}`,
+    padsResetLog: 'Zresetowano pady.',
+    knobsResetLog: 'Zresetowano pokrętła (CC 30–37).'
+  },
+  ru: {
+    pageTitle: 'M-VAVE SMK-25 II — MIDI Студия',
+    title: 'M-VAVE SMK-25 II (v14)',
+    audioOff: '1. Включить звук',
+    audioOn: '1. Звук: ВКЛ',
+    midiBtn: '2. Подключить MIDI',
+    learnPad: 'Назначить пэды',
+    learnKnob: 'Назначить ручки',
+    seqBtn: 'Play / Stop',
+    statusAudioOff: 'Аудио: выключено',
+    statusAudioOn: (state) => `Аудио: активно (${state})`,
+    statusMidiOff: 'MIDI: не подключено',
+    statusMidiConnecting: 'MIDI: подключение...',
+    statusMidiNoSupport: 'MIDI: не поддерживается',
+    statusMidiNone: 'MIDI: нет устройств',
+    statusMidiError: 'MIDI: ошибка / отказ',
+    statusMidiConnected: (names) => `MIDI: ${names}`,
+    pcHint: 'Клавиатура ПК: 1–8 (P1–P8), Z–, (FX1–FX8), A–P (клавиши)',
+    logTitle: 'Живой лог MIDI',
+    clearBtn: 'Очистить',
+    padsTitle: 'Пэды (Синие: 40–43, 48–51 | Розовые: 36–39, 44–46, 43)',
+    resetPads: 'Сброс пэдов',
+    knobsTitle: '8 ручек (CC 30–37)',
+    resetKnobs: 'Сброс ручек',
+    synthTitle: 'Синтезатор и Арпеджиатор',
+    waveLabel: 'Волна',
+    volLabel: 'Громкость',
+    arpOff: 'Arp: ВЫКЛ',
+    arpOn: 'Arp: ВКЛ',
+    seqTitle: 'Секвенсор 16 шагов (P1–P8)',
+    demoBtn: 'Демо',
+    readyLog: 'Нажмите «1. Включить звук», затем «2. Подключить MIDI».',
+    langBtn: 'RU / PL',
+    audioClick: 'Нажато «Включить звук»...',
+    audioResumed: 'Аудио возобновлено.',
+    noAudioApi: 'Web Audio API не поддерживается в этом браузере.',
+    pageErr: (msg) => `Ошибка страницы: ${msg}`,
+    padPick: (id) => `Выбран ${id} — ударьте по пэду на контроллере.`,
+    knobPick: (lbl) => `Выбрана ${lbl} — поверните ручку на контроллере.`,
+    midiClick: 'Нажато «Подключить MIDI» — проверяю Web MIDI...',
+    noMidiApi: 'Браузер не поддерживает navigator.requestMIDIAccess() (используйте Chrome/Edge).',
+    midiDevChange: (txt) => `Изменение MIDI-устройств: ${txt}`,
+    midiConnectedLog: (names) => `Подключено к: ${names}`,
+    midiNoneLog: 'Web MIDI работает, но MIDI-устройства не найдены.',
+    midiErrLog: (err) => `Ошибка подключения MIDI: ${err}`,
+    padMapped: (id, d1) => `Назначено ${id} -> MIDI ${d1}`,
+    padHitLog: (id, d1, port) => `Пэд ${id} (MIDI ${d1}) [${port}]`,
+    noteOnLog: (d1, d2, ch) => `Note ON ${d1} vel ${d2} ch ${ch}`,
+    knobMapped: (lbl, d1, d2) => `Назначено ${lbl} -> CC ${d1} (значение ${d2})`,
+    ccLog: (d1, d2, ch, hits) => `CC ${d1} = ${d2} (ch ${ch})${hits ? ' -> ' + hits : ''}`,
+    padsResetLog: 'Пэды сброшены.',
+    knobsResetLog: 'Ручки сброшены (CC 30–37).'
   }
+};
+const t = () => I18N[lang];
 
-  window.addEventListener('error', (ev) => {
-    logMidi(`Błąd JS: ${ev.message || 'nieznany'} (linia ${ev.lineno || '?'})`);
+const logEl = document.getElementById('log');
+function log(m) {
+  if (!logEl) return;
+  const ts = new Date().toLocaleTimeString(lang === 'pl' ? 'pl-PL' : 'ru-RU');
+  const lines = logEl.innerHTML.split('<br>').filter(Boolean).slice(0, 20);
+  logEl.innerHTML = [`[${ts}] ${m}`, ...lines].join('<br>');
+}
+
+window.addEventListener('error', e => {
+  log(t().pageErr(e.message || String(e)));
+});
+window.addEventListener('unhandledrejection', e => {
+  const reason = e.reason && e.reason.message ? e.reason.message : String(e.reason);
+  log(t().pageErr(reason));
+});
+
+let ctx = null, master = null, filter = null, lfo = null, lfoGain = null, noise = null;
+const voices = new Map();
+const cfg = {
+  cutoff: 4500, res: 2.0, drive: 0.75, detune: 0,
+  lfoRate: 4.0, lfoDepth: 0, attack: 0.01, release: 0.25,
+  wave: 'sawtooth', vol: 0.75
+};
+
+let lastMidiNames = null;
+let arp = false, held = [], aIdx = 0, aTimer = null, aCur = null;
+let seqOn = false, sIdx = 0, sTimer = null;
+let mode = null, selPad = null, selKnob = null;
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.title = t().pageTitle;
+  document.getElementById('tTitle').textContent = t().title;
+  document.getElementById('bAudio').textContent = ctx ? t().audioOn : t().audioOff;
+  document.getElementById('bMidi').textContent = t().midiBtn;
+  document.getElementById('bLearnPad').textContent = t().learnPad;
+  document.getElementById('bLearnKnob').textContent = t().learnKnob;
+  document.getElementById('bSeq').textContent = t().seqBtn;
+  document.getElementById('bLang').textContent = t().langBtn;
+  document.getElementById('sAudio').textContent = ctx ? t().statusAudioOn(ctx.state) : t().statusAudioOff;
+  if (lastMidiNames === null) {
+    document.getElementById('sMidi').textContent = t().statusMidiOff;
+  } else if (lastMidiNames === '') {
+    document.getElementById('sMidi').textContent = t().statusMidiNone;
+  } else {
+    document.getElementById('sMidi').textContent = t().statusMidiConnected(lastMidiNames);
+  }
+  document.getElementById('sPc').textContent = t().pcHint;
+  document.getElementById('tLog').textContent = t().logTitle;
+  document.getElementById('bClearLog').textContent = t().clearBtn;
+  document.getElementById('tPads').textContent = t().padsTitle;
+  document.getElementById('bResetPads').textContent = t().resetPads;
+  document.getElementById('tKnobs').textContent = t().knobsTitle;
+  document.getElementById('bResetKnobs').textContent = t().resetKnobs;
+  document.getElementById('tSynth').textContent = t().synthTitle;
+  document.getElementById('lWave').textContent = t().waveLabel;
+  document.getElementById('lVol').textContent = t().volLabel;
+  document.getElementById('bArp').textContent = arp ? t().arpOn : t().arpOff;
+  document.getElementById('tSeq').textContent = t().seqTitle;
+  document.getElementById('bDemo').textContent = t().demoBtn;
+  document.getElementById('bClearSeq').textContent = t().clearBtn;
+  renderPads();
+  renderKnobs();
+}
+
+function startAudio() {
+  log(t().audioClick);
+  try {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { log(t().noAudioApi); return; }
+      ctx = new AC();
+      filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = cfg.cutoff;
+      filter.Q.value = cfg.res;
+
+      lfo = ctx.createOscillator();
+      lfo.frequency.value = cfg.lfoRate;
+      lfoGain = ctx.createGain();
+      lfoGain.gain.value = cfg.lfoDepth;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
+      lfo.start();
+
+      master = ctx.createGain();
+      master.gain.value = cfg.vol;
+
+      filter.connect(master);
+      master.connect(ctx.destination);
+
+      noise = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
+      const ch = noise.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        log(t().audioResumed);
+        document.getElementById('sAudio').textContent = t().statusAudioOn(ctx.state);
+      });
+    }
+    document.getElementById('bAudio').classList.add('on');
+    document.getElementById('bAudio').textContent = t().audioOn;
+    document.getElementById('sAudio').textContent = t().statusAudioOn(ctx.state);
+  } catch (err) {
+    log(t().pageErr(err && err.message ? err.message : String(err)));
+  }
+}
+
+function noteFreq(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+
+function noteOn(n, vel = 100) {
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  if (voices.has(n)) noteOff(n);
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = cfg.wave;
+  osc.frequency.value = noteFreq(n);
+  osc.detune.value = cfg.detune;
+  const now = ctx.currentTime;
+  const peak = Math.max(0.05, (vel / 127) * 0.45);
+  const atk = Math.max(0.002, cfg.attack);
+  g.gain.setValueAtTime(0.001, now);
+  g.gain.linearRampToValueAtTime(peak, now + atk);
+  g.gain.exponentialRampToValueAtTime(peak * 0.75, now + atk + 0.06);
+  osc.connect(g); g.connect(filter); osc.start(now);
+  voices.set(n, { osc, g });
+  setKey(n, true);
+}
+
+function noteOff(n) {
+  setKey(n, false);
+  const v = voices.get(n);
+  if (!v || !ctx) return;
+  const now = ctx.currentTime;
+  const rel = Math.max(0.01, cfg.release);
+  v.g.gain.cancelScheduledValues(now);
+  v.g.gain.setValueAtTime(Math.max(0.001, v.g.gain.value), now);
+  v.g.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+  v.osc.stop(now + rel + 0.02);
+  voices.delete(n);
+}
+
+const PADS = [
+  { id: 'P1', name: 'Kick', c: 'blue', n: 40, k: '1', f: 140, type: 'kick' },
+  { id: 'P2', name: 'Snare', c: 'blue', n: 41, k: '2', f: 1150, type: 'noise' },
+  { id: 'P3', name: 'Clap', c: 'blue', n: 42, k: '3', f: 1650, type: 'band' },
+  { id: 'P4', name: 'Hat Cl', c: 'blue', n: 43, k: '4', f: 7500, type: 'high' },
+  { id: 'P5', name: 'Hat Op', c: 'blue', n: 48, k: '5', f: 5600, type: 'high' },
+  { id: 'P6', name: 'Tom L', c: 'blue', n: 49, k: '6', f: 130, type: 'tone' },
+  { id: 'P7', name: 'Tom H', c: 'blue', n: 50, k: '7', f: 220, type: 'tone' },
+  { id: 'P8', name: 'Crash', c: 'blue', n: 51, k: '8', f: 4200, type: 'high' },
+  { id: 'FX1', name: 'Laser', c: 'pink', n: 36, k: 'z', f: 1300, type: 'sweep' },
+  { id: 'FX2', name: 'Sub', c: 'pink', n: 37, k: 'x', f: 85, type: 'tone' },
+  { id: 'FX3', name: 'Chord', c: 'pink', n: 38, k: 'c', f: 330, type: 'tone' },
+  { id: 'FX4', name: 'Acid', c: 'pink', n: 39, k: 'v', f: 260, type: 'sweep' },
+  { id: 'FX5', name: 'Scratch', c: 'pink', n: 44, k: 'b', f: 2400, type: 'band' },
+  { id: 'FX6', name: 'Siren', c: 'pink', n: 45, k: 'n', f: 680, type: 'sweep' },
+  { id: 'FX7', name: 'Riser', c: 'pink', n: 46, k: 'm', f: 900, type: 'band' },
+  { id: 'FX8', name: 'Glitch', c: 'pink', n: 43, k: ',', f: 520, type: 'sweep' }
+];
+
+function defaultPads() { const m = {}; PADS.forEach(p => { m[p.id] = p.n; }); return m; }
+let padMap = defaultPads();
+const savePads = () => {
+  try { localStorage.setItem('smk25_v14_pads', JSON.stringify(padMap)); } catch (_) {}
+};
+
+function playPad(id) {
+  if (!ctx) startAudio();
+  if (ctx && ctx.state === 'suspended') ctx.resume();
+  const el = document.querySelector(`[data-pad="${id}"]`);
+  if (el) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 110); }
+  if (!ctx) return;
+  const p = PADS.find(x => x.id === id) || PADS[0];
+  const t0 = ctx.currentTime;
+  if (p.type === 'kick') {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(p.f, t0); o.frequency.exponentialRampToValueAtTime(40, t0 + 0.14);
+    g.gain.setValueAtTime(0.9, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.25);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.26);
+  } else if (['noise', 'band', 'high'].includes(p.type)) {
+    const n = ctx.createBufferSource(); n.buffer = noise;
+    const f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = p.type === 'band' ? 'bandpass' : 'highpass';
+    f.frequency.value = p.f;
+    const dur = id === 'P4' ? 0.06 : id === 'P8' ? 0.65 : 0.2;
+    g.gain.setValueAtTime(0.55, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    n.connect(f); f.connect(g); g.connect(master); n.start(t0); n.stop(t0 + dur + 0.02);
+  } else {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = id === 'FX2' ? 'sine' : id === 'FX8' ? 'square' : 'sawtooth';
+    o.frequency.setValueAtTime(p.f, t0);
+    if (p.type === 'sweep') o.frequency.exponentialRampToValueAtTime(Math.max(55, p.f * 0.35), t0 + 0.22);
+    g.gain.setValueAtTime(0.4, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+    o.connect(g); g.connect(filter); o.start(t0); o.stop(t0 + 0.25);
+  }
+}
+
+const KNOBS = [
+  { k: 'cutoff', l: 'K1 Cutoff', min: 120, max: 12000, step: 10, cc: 30, fmt: v => `${Math.round(v)} Hz` },
+  { k: 'res', l: 'K2 Res', min: 0.1, max: 18, step: 0.1, cc: 31, fmt: v => Number(v).toFixed(1) },
+  { k: 'drive', l: 'K3 Level', min: 0, max: 1, step: 0.01, cc: 32, fmt: v => `${Math.round(v * 100)}%` },
+  { k: 'detune', l: 'K4 Detune', min: -1200, max: 1200, step: 10, cc: 33, fmt: v => `${Math.round(v)} ct` },
+  { k: 'lfoRate', l: 'K5 LFO Hz', min: 0.2, max: 20, step: 0.1, cc: 34, fmt: v => `${Number(v).toFixed(1)} Hz` },
+  { k: 'lfoDepth', l: 'K6 LFO Amt', min: 0, max: 3000, step: 20, cc: 35, fmt: v => `${Math.round(v)} Hz` },
+  { k: 'attack', l: 'K7 Attack', min: 0.005, max: 0.5, step: 0.005, cc: 36, fmt: v => `${Math.round(v * 1000)} ms` },
+  { k: 'release', l: 'K8 Release', min: 0.05, max: 1.5, step: 0.01, cc: 37, fmt: v => `${Math.round(v * 1000)} ms` }
+];
+
+function defaultKnobs() { const m = {}; KNOBS.forEach(x => { m[x.k] = x.cc; }); return m; }
+let knobMap = defaultKnobs();
+const saveKnobs = () => {
+  try { localStorage.setItem('smk25_v14_knobs', JSON.stringify(knobMap)); } catch (_) {}
+};
+
+function setKnob(k, v) {
+  cfg[k] = v;
+  if (ctx) {
+    const t0 = ctx.currentTime;
+    if (k === 'cutoff') filter.frequency.setTargetAtTime(v, t0, 0.015);
+    if (k === 'res') filter.Q.setTargetAtTime(v, t0, 0.015);
+    if (k === 'drive') {
+      cfg.vol = v;
+      master.gain.setTargetAtTime(v, t0, 0.015);
+      document.getElementById('vol').value = v;
+    }
+    if (k === 'detune') voices.forEach(voice => voice.osc.detune.setTargetAtTime(v, t0, 0.015));
+    if (k === 'lfoRate') lfo.frequency.setTargetAtTime(v, t0, 0.015);
+    if (k === 'lfoDepth') lfoGain.gain.setTargetAtTime(v, t0, 0.015);
+  }
+  const inp = document.getElementById('kin_' + k);
+  if (inp) inp.value = v;
+  const def = KNOBS.find(x => x.k === k);
+  const out = document.getElementById('kout_' + k);
+  if (out && def) out.textContent = def.fmt(v);
+}
+
+function renderPads() {
+  const b = document.getElementById('bluePads'), p = document.getElementById('pinkPads');
+  b.innerHTML = ''; p.innerHTML = '';
+  PADS.forEach(pad => {
+    const d = document.createElement('div');
+    d.className = `pad ${pad.c}` + (mode === 'pad' && selPad === pad.id ? ' pick' : '');
+    d.dataset.pad = pad.id;
+    d.innerHTML = `<div>${pad.id} · ${pad.name}</div><small>MIDI ${padMap[pad.id]} [${pad.k.toUpperCase()}]</small>`;
+    d.addEventListener('click', () => {
+      if (mode === 'pad') { selPad = pad.id; renderPads(); log(t().padPick(pad.id)); return; }
+      playPad(pad.id);
+    });
+    (pad.c === 'blue' ? b : p).appendChild(d);
   });
+}
 
-  // === AUDIO ===
-  let ctx = null, masterGain = null, filterNode = null, driveNode = null, delayNode = null, delayGain = null, noiseBuffer = null;
-  const activeVoices = new Map();
+function renderKnobs() {
+  const g = document.getElementById('knobs'); g.innerHTML = '';
+  KNOBS.forEach(x => {
+    const d = document.createElement('div');
+    d.className = 'knob' + (mode === 'knob' && selKnob === x.k ? ' pick' : '');
+    d.innerHTML = `<label>${x.l}</label><input id="kin_${x.k}" type="range" min="${x.min}" max="${x.max}" step="${x.step}" value="${cfg[x.k]}"><small class="val" id="kout_${x.k}">${x.fmt(cfg[x.k])}</small><small>CC ${knobMap[x.k]}</small>`;
+    d.addEventListener('click', () => { if (mode === 'knob') { selKnob = x.k; renderKnobs(); log(t().knobPick(x.l)); } });
+    d.querySelector('input').addEventListener('input', e => setKnob(x.k, parseFloat(e.target.value)));
+    g.appendChild(d);
+  });
+}
 
-  const params = {
-    cutoff: 4500, res: 2.0, drive: 10, delayMix: 0.18, delayTime: 0.25,
-    reverbMix: 0.15, attack: 0.012, release: 0.28, wave: 'sawtooth', master: 0.7
-  };
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const WHITES = [0,2,4,5,7,9,11];
+const PC = { a:48,w:49,s:50,e:51,d:52,f:53,t:54,g:55,y:56,h:57,u:58,j:59,k:60,o:61,l:62,p:63 };
+const keyEls = new Map();
 
-  function makeDistortionCurve(amount) {
-    const k = amount * 2, n = 44100, curve = new Float32Array(n), deg = Math.PI / 180;
-    for (let i = 0; i < n; i++) {
-      const x = (i * 2) / n - 1;
-      curve[i] = k === 0 ? x : ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
-    }
-    return curve;
-  }
-
-  function ensureAudio() {
-    try {
-      if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) {
-          logMidi('Przeglądarka nie obsługuje Web Audio API.');
-          return;
-        }
-        ctx = new AC();
-        filterNode = ctx.createBiquadFilter();
-        filterNode.type = 'lowpass';
-        filterNode.frequency.value = params.cutoff;
-        filterNode.Q.value = params.res;
-
-        driveNode = ctx.createWaveShaper();
-        driveNode.curve = makeDistortionCurve(params.drive);
-
-        delayNode = ctx.createDelay(1.0);
-        delayNode.delayTime.value = params.delayTime;
-        delayGain = ctx.createGain();
-        delayGain.gain.value = params.delayMix;
-
-        masterGain = ctx.createGain();
-        masterGain.gain.value = params.master;
-
-        filterNode.connect(driveNode);
-        driveNode.connect(masterGain);
-        driveNode.connect(delayNode);
-        delayNode.connect(delayGain);
-        delayGain.connect(masterGain);
-        delayGain.connect(delayNode);
-        masterGain.connect(ctx.destination);
-
-        noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
-        const ch = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
-      }
-      if (ctx.state === 'suspended') {
-        ctx.resume().then(updateAudioStatus).catch(() => {});
-      }
-      updateAudioStatus();
-    } catch (e) {
-      logMidi('Błąd Audio: ' + e.message);
-    }
-  }
-
-  function updateAudioStatus() {
-    const pill = document.getElementById('statusAudio');
-    const btn = document.getElementById('btnAudio');
-    if (!pill || !btn) return;
-    if (ctx && ctx.state === 'running') {
-      pill.textContent = 'AUDIO: AKTYWNE';
-      pill.className = 'pill ok';
-      btn.classList.add('active');
-    } else {
-      pill.textContent = 'AUDIO: WYŁĄCZONE (kliknij 1. WŁĄCZ DŹWIĘK)';
-      pill.className = 'pill warn';
-      btn.classList.remove('active');
-    }
-  }
-
-  function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-
-  function noteOn(midi, vel = 100) {
-    ensureAudio();
-    if (!ctx || ctx.state !== 'running') return;
-    if (activeVoices.has(midi)) noteOff(midi);
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = params.wave;
-    osc.frequency.setValueAtTime(midiToFreq(midi), ctx.currentTime);
-    const peak = Math.max(0.05, (vel / 127) * 0.45);
-    const now = ctx.currentTime;
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(peak, now + params.attack);
-    g.gain.exponentialRampToValueAtTime(peak * 0.7, now + params.attack + 0.08);
-    osc.connect(g);
-    g.connect(filterNode);
-    osc.start(now);
-    activeVoices.set(midi, { osc, g });
-    highlightKey(midi, true);
-  }
-
-  function noteOff(midi) {
-    highlightKey(midi, false);
-    const v = activeVoices.get(midi);
-    if (!v || !ctx) return;
-    const now = ctx.currentTime;
-    v.g.gain.cancelScheduledValues(now);
-    v.g.gain.setValueAtTime(Math.max(0.0001, v.g.gain.value), now);
-    v.g.gain.exponentialRampToValueAtTime(0.0001, now + params.release);
-    v.osc.stop(now + params.release + 0.02);
-    activeVoices.delete(midi);
-  }
-
-  // === PADS ===
-  const PADS = [
-    { id: 'P1', name: 'Kick', color: 'blue', defaultNote: 36, key: '1' },
-    { id: 'P2', name: 'Snare', color: 'blue', defaultNote: 37, key: '2' },
-    { id: 'P3', name: 'Clap', color: 'blue', defaultNote: 38, key: '3' },
-    { id: 'P4', name: 'HiHat Cl', color: 'blue', defaultNote: 39, key: '4' },
-    { id: 'P5', name: 'HiHat Op', color: 'blue', defaultNote: 40, key: '5' },
-    { id: 'P6', name: 'Tom Low', color: 'blue', defaultNote: 41, key: '6' },
-    { id: 'P7', name: 'Tom High', color: 'blue', defaultNote: 42, key: '7' },
-    { id: 'P8', name: 'Crash', color: 'blue', defaultNote: 43, key: '8' },
-    { id: 'FX1', name: 'Laser', color: 'pink', defaultNote: 44, key: 'z' },
-    { id: 'FX2', name: 'Sub Drop', color: 'pink', defaultNote: 45, key: 'x' },
-    { id: 'FX3', name: 'Chord Stab', color: 'pink', defaultNote: 46, key: 'c' },
-    { id: 'FX4', name: 'Acid Zap', color: 'pink', defaultNote: 47, key: 'v' },
-    { id: 'FX5', name: 'Scratch', color: 'pink', defaultNote: 48, key: 'b' },
-    { id: 'FX6', name: 'Siren', color: 'pink', defaultNote: 49, key: 'n' },
-    { id: 'FX7', name: 'Riser', color: 'pink', defaultNote: 50, key: 'm' },
-    { id: 'FX8', name: 'Glitch', color: 'pink', defaultNote: 51, key: ',' }
-  ];
-
-  let padMap = {};
-  try { padMap = JSON.parse(localStorage.getItem('mvave_pad_map_v3') || '{}') || {}; } catch (_) {}
-  PADS.forEach(p => { if (padMap[p.id] === undefined) padMap[p.id] = p.defaultNote; });
-  function savePadMap() { try { localStorage.setItem('mvave_pad_map_v3', JSON.stringify(padMap)); } catch (_) {} }
-
-  function playPadSound(id) {
-    ensureAudio();
-    const el = document.querySelector(`[data-pad="${id}"]`);
-    if (el) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 110); }
-    if (!ctx || ctx.state !== 'running') return;
-    const now = ctx.currentTime;
-    const out = filterNode;
-
-    if (id === 'P1') {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.setValueAtTime(150, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.14);
-      g.gain.setValueAtTime(0.95, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 0.3);
-    } else if (id === 'P2' || id === 'P3' || id === 'P4' || id === 'P5' || id === 'P8' || id === 'FX5' || id === 'FX7') {
-      const n = ctx.createBufferSource(); n.buffer = noiseBuffer;
-      const f = ctx.createBiquadFilter(), g = ctx.createGain();
-      if (id === 'P2') { f.type = 'highpass'; f.frequency.value = 1100; g.gain.setValueAtTime(0.6, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16); n.connect(f); f.connect(g); g.connect(masterGain); n.start(now); n.stop(now + 0.18); }
-      else if (id === 'P3') { f.type = 'bandpass'; f.frequency.value = 1500; g.gain.setValueAtTime(0.7, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2); n.connect(f); f.connect(g); g.connect(masterGain); n.start(now); n.stop(now + 0.22); }
-      else if (id === 'P4' || id === 'P5') { const d = id === 'P4' ? 0.06 : 0.28; f.type = 'highpass'; f.frequency.value = 6500; g.gain.setValueAtTime(0.35, now); g.gain.exponentialRampToValueAtTime(0.001, now + d); n.connect(f); f.connect(g); g.connect(masterGain); n.start(now); n.stop(now + d + 0.02); }
-      else if (id === 'P8') { f.type = 'highpass'; f.frequency.value = 4200; g.gain.setValueAtTime(0.45, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.75); n.connect(f); f.connect(g); g.connect(masterGain); n.start(now); n.stop(now + 0.8); }
-      else if (id === 'FX5') { f.type = 'bandpass'; f.frequency.setValueAtTime(900, now); f.frequency.linearRampToValueAtTime(2400, now + 0.08); f.frequency.linearRampToValueAtTime(600, now + 0.16); g.gain.setValueAtTime(0.5, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18); n.connect(f); f.connect(g); g.connect(masterGain); n.start(now); n.stop(now + 0.2); }
-      else { f.type = 'bandpass'; f.frequency.setValueAtTime(250, now); f.frequency.exponentialRampToValueAtTime(3800, now + 0.55); g.gain.setValueAtTime(0.05, now); g.gain.linearRampToValueAtTime(0.45, now + 0.5); g.gain.exponentialRampToValueAtTime(0.001, now + 0.6); n.connect(f); f.connect(g); g.connect(masterGain); n.start(now); n.stop(now + 0.62); }
-    } else if (id === 'P6' || id === 'P7') {
-      const o = ctx.createOscillator(), g = ctx.createGain(), sf = id === 'P6' ? 140 : 230;
-      o.frequency.setValueAtTime(sf, now); o.frequency.exponentialRampToValueAtTime(sf * 0.45, now + 0.18);
-      g.gain.setValueAtTime(0.7, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 0.24);
-    } else if (id === 'FX1') {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(1400, now); o.frequency.exponentialRampToValueAtTime(110, now + 0.25);
-      g.gain.setValueAtTime(0.4, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-      o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.28);
-    } else if (id === 'FX2') {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(120, now); o.frequency.exponentialRampToValueAtTime(28, now + 0.7);
-      g.gain.setValueAtTime(0.85, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
-      o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 0.8);
-    } else if (id === 'FX3') {
-      [261.63, 311.13, 392.0, 466.16].forEach(fr => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'sawtooth'; o.frequency.value = fr;
-        g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-        o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.32);
-      });
-    } else if (id === 'FX4') {
-      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(110, now);
-      f.type = 'lowpass'; f.Q.value = 14; f.frequency.setValueAtTime(2600, now); f.frequency.exponentialRampToValueAtTime(200, now + 0.22);
-      g.gain.setValueAtTime(0.55, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-      o.connect(f); f.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 0.26);
-    } else if (id === 'FX6') {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(520, now); o.frequency.linearRampToValueAtTime(980, now + 0.18); o.frequency.linearRampToValueAtTime(520, now + 0.36);
-      g.gain.setValueAtTime(0.35, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-      o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.4);
-    } else if (id === 'FX8') {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'square'; o.frequency.setValueAtTime(220, now); o.frequency.setValueAtTime(880, now + 0.04); o.frequency.setValueAtTime(330, now + 0.08);
-      g.gain.setValueAtTime(0.35, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.16);
-    }
-  }
-
-  // === KNOBS ===
-  const KNOBS = [
-    { key: 'cutoff', label: 'Cutoff', min: 120, max: 12000, step: 10, cc: 74, fmt: v => `${Math.round(v)} Hz` },
-    { key: 'res', label: 'Resonance', min: 0.1, max: 18, step: 0.1, cc: 71, fmt: v => Number(v).toFixed(1) },
-    { key: 'drive', label: 'Drive', min: 0, max: 50, step: 1, cc: 7, fmt: v => `${Math.round(v)}` },
-    { key: 'delayMix', label: 'Delay Mix', min: 0, max: 0.8, step: 0.01, cc: 91, fmt: v => `${Math.round(v * 100)}%` },
-    { key: 'delayTime', label: 'Delay Time', min: 0.05, max: 0.8, step: 0.01, cc: 92, fmt: v => `${Math.round(v * 1000)} ms` },
-    { key: 'reverbMix', label: 'Reverb Mix', min: 0, max: 0.8, step: 0.01, cc: 93, fmt: v => `${Math.round(v * 100)}%` },
-    { key: 'attack', label: 'Attack', min: 0.005, max: 0.5, step: 0.005, cc: 73, fmt: v => `${Math.round(v * 1000)} ms` },
-    { key: 'release', label: 'Release', min: 0.05, max: 1.5, step: 0.01, cc: 72, fmt: v => `${Math.round(v * 1000)} ms` }
-  ];
-
-  let knobMap = {};
-  try { knobMap = JSON.parse(localStorage.getItem('mvave_knob_map_v3') || '{}') || {}; } catch (_) {}
-  KNOBS.forEach(k => { if (knobMap[k.key] === undefined) knobMap[k.key] = k.cc; });
-  function saveKnobMap() { try { localStorage.setItem('mvave_knob_map_v3', JSON.stringify(knobMap)); } catch (_) {} }
-
-  function applyParam(key, val) {
-    params[key] = val;
-    if (ctx) {
-      if (key === 'cutoff') filterNode.frequency.setTargetAtTime(val, ctx.currentTime, 0.02);
-      if (key === 'res') filterNode.Q.setTargetAtTime(val, ctx.currentTime, 0.02);
-      if (key === 'drive') driveNode.curve = makeDistortionCurve(val);
-      if (key === 'delayMix') delayGain.gain.setTargetAtTime(val, ctx.currentTime, 0.02);
-      if (key === 'delayTime') delayNode.delayTime.setTargetAtTime(val, ctx.currentTime, 0.02);
-    }
-    const k = KNOBS.find(x => x.key === key);
-    const valEl = document.getElementById(`val_${key}`);
-    const rngEl = document.getElementById(`rng_${key}`);
-    if (valEl && k) valEl.textContent = k.fmt(val);
-    if (rngEl) rngEl.value = val;
-  }
-
-  let learningMode = null, selectedLearnPad = null, selectedLearnKnob = null;
-
-  function renderKnobs() {
-    const grid = document.getElementById('knobsGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    KNOBS.forEach(k => {
-      const box = document.createElement('div');
-      box.className = 'knob-box' + (learningMode === 'knobs' && selectedLearnKnob === k.key ? ' learning' : '');
-      box.innerHTML = `
-        <div class="knob-label">${k.label}</div>
-        <input id="rng_${k.key}" type="range" min="${k.min}" max="${k.max}" step="${k.step}" value="${params[k.key]}">
-        <div id="val_${k.key}" class="knob-val">${k.fmt(params[k.key])}</div>
-        <div class="knob-cc">CC: ${knobMap[k.key]}</div>
-      `;
-      box.addEventListener('click', (e) => {
-        if (learningMode === 'knobs') {
-          e.stopPropagation();
-          selectedLearnKnob = k.key;
-          renderKnobs();
-          logMidi(`Uczysz pokrętło ${k.label} — przekręć pokrętło na M-VAVE!`);
-        }
-      });
-      box.querySelector('input').addEventListener('input', (e) => applyParam(k.key, parseFloat(e.target.value)));
-      grid.appendChild(box);
-    });
-  }
-
-  function renderPads() {
-    const blue = document.getElementById('bluePads');
-    const pink = document.getElementById('pinkPads');
-    if (!blue || !pink) return;
-    blue.innerHTML = ''; pink.innerHTML = '';
-    PADS.forEach(p => {
-      const el = document.createElement('div');
-      el.className = `pad ${p.color}` + (learningMode === 'pads' && selectedLearnPad === p.id ? ' learning' : '');
-      el.dataset.pad = p.id;
-      el.innerHTML = `<div class="pad-id">${p.id}</div><div class="pad-name">${p.name}</div><div class="pad-meta">MIDI ${padMap[p.id]} | [${p.key.toUpperCase()}]</div>`;
-      el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        if (learningMode === 'pads') {
-          selectedLearnPad = p.id;
-          renderPads();
-          logMidi(`Uczysz pad ${p.id} (${p.name}) — uderz fizyczny pad na M-VAVE!`);
-          return;
-        }
-        playPadSound(p.id);
-      });
-      (p.color === 'blue' ? blue : pink).appendChild(el);
-    });
-  }
-
-  // === PIANO ===
-  const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-  const WHITE_INDICES = [0,2,4,5,7,9,11];
-  const PC_KEYS = {
-    'a':48,'w':49,'s':50,'e':51,'d':52,'f':53,'t':54,'g':55,'y':56,'h':57,'u':58,'j':59,
-    'k':60,'o':61,'l':62,'p':63,';':64
-  };
-  const keyEls = new Map();
-  const activePointers = new Map();
-
-  function renderPiano() {
-    const piano = document.getElementById('piano');
-    if (!piano) return;
-    piano.innerHTML = '';
-    keyEls.clear();
-    const whites = [];
-    for (let m = 48; m <= 72; m++) {
-      if (WHITE_INDICES.includes(m % 12)) whites.push(m);
-    }
-    whites.forEach(m => {
+function renderPiano() {
+  const el = document.getElementById('piano'); el.innerHTML = ''; keyEls.clear();
+  const ws = [];
+  for (let m = 48; m <= 72; m++) if (WHITES.includes(m % 12)) ws.push(m);
+  ws.forEach(m => {
+    const k = document.createElement('div');
+    k.className = 'wk'; k.textContent = NAMES[m % 12] + (Math.floor(m / 12) - 1);
+    bindKey(k, m); el.appendChild(k); keyEls.set(m, k);
+  });
+  for (let m = 48; m <= 72; m++) {
+    if (!WHITES.includes(m % 12)) {
+      const idx = ws.filter(w => w < m).length;
       const k = document.createElement('div');
-      k.className = 'key-white';
-      k.dataset.midi = m;
-      k.textContent = NOTE_NAMES[m % 12] + (Math.floor(m / 12) - 1);
-      bindKeyPointer(k, m);
-      piano.appendChild(k);
-      keyEls.set(m, k);
-    });
-    const wCount = whites.length;
-    for (let m = 48; m <= 72; m++) {
-      if (!WHITE_INDICES.includes(m % 12)) {
-        const leftWhiteIdx = whites.filter(w => w < m).length;
-        const k = document.createElement('div');
-        k.className = 'key-black';
-        k.dataset.midi = m;
-        k.style.left = `${(leftWhiteIdx / wCount) * 100}%`;
-        k.textContent = NOTE_NAMES[m % 12];
-        bindKeyPointer(k, m);
-        piano.appendChild(k);
-        keyEls.set(m, k);
-      }
+      k.className = 'bk'; k.style.left = `${(idx / ws.length) * 100}%`; k.textContent = NAMES[m % 12];
+      bindKey(k, m); el.appendChild(k); keyEls.set(m, k);
     }
   }
+}
 
-  function bindKeyPointer(el, midi) {
-    el.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); e.stopPropagation();
-      activePointers.set(e.pointerId, midi);
-      handleNoteInput(midi, 105, true);
-    });
-    const end = (e) => {
-      if (activePointers.has(e.pointerId)) {
-        const m = activePointers.get(e.pointerId);
-        activePointers.delete(e.pointerId);
-        handleNoteInput(m, 0, false);
-      }
-    };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('pointerleave', end);
+function bindKey(el, m) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pressNote(m, 100, true); });
+  const up = () => pressNote(m, 0, false);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('pointerleave', up);
+}
+function setKey(m, on) { const k = keyEls.get(m); if (k) k.classList.toggle('on', on); }
+
+function pressNote(m, vel, down) {
+  if (!arp) { down ? noteOn(m, vel) : noteOff(m); return; }
+  if (down) {
+    if (!held.includes(m)) held.push(m);
+    held.sort((a,b) => a - b);
+    if (!aTimer) stepArp();
+  } else {
+    held = held.filter(x => x !== m);
+    if (!held.length && aTimer) { clearTimeout(aTimer); aTimer = null; if (aCur != null) { noteOff(aCur); aCur = null; } }
   }
+}
+function stepArp() {
+  if (!arp || !held.length) { aTimer = null; return; }
+  if (aCur != null) noteOff(aCur);
+  const modeVal = document.getElementById('arpMode').value;
+  let n = held[0];
+  if (modeVal === 'up') n = held[aIdx % held.length];
+  else if (modeVal === 'down') n = held[held.length - 1 - (aIdx % held.length)];
+  else if (modeVal === 'updown') { const c = held.length > 1 ? held.length * 2 - 2 : 1, p = aIdx % c; n = p < held.length ? held[p] : held[c - p]; }
+  else n = held[Math.floor(Math.random() * held.length)];
+  aIdx++; aCur = n; noteOn(n, 95);
+  const bpm = +document.getElementById('bpm').value || 120;
+  const rate = +document.getElementById('arpRate').value || 2;
+  aTimer = setTimeout(stepArp, (60000 / bpm) / rate);
+}
 
-  function highlightKey(midi, on) {
-    const el = keyEls.get(midi);
-    if (el) el.classList.toggle('active', on);
-  }
-
-  // === ARP & SEQ ===
-  let arpOn = false, arpHeld = [], arpIdx = 0, arpTimer = null, arpLastNote = null;
-
-  function handleNoteInput(midi, vel, isOn) {
-    if (!arpOn) {
-      if (isOn) noteOn(midi, vel); else noteOff(midi);
-      return;
+const seq = Array.from({ length: 8 }, () => Array(16).fill(false));
+function renderSeq() {
+  const g = document.getElementById('seq'); g.innerHTML = '';
+  for (let r = 0; r < 8; r++) {
+    const l = document.createElement('div'); l.textContent = `${PADS[r].id} ${PADS[r].name}`; l.style.fontSize = '11px'; g.appendChild(l);
+    for (let c = 0; c < 16; c++) {
+      const s = document.createElement('div');
+      s.className = 'st' + (seq[r][c] ? ' on' : '') + (seqOn && sIdx === c ? ' now' : '');
+      s.addEventListener('click', () => { seq[r][c] = !seq[r][c]; renderSeq(); });
+      g.appendChild(s);
     }
-    if (isOn) {
-      if (!arpHeld.includes(midi)) arpHeld.push(midi);
-      arpHeld.sort((a, b) => a - b);
-      startArpLoop();
-    } else {
-      arpHeld = arpHeld.filter(n => n !== midi);
-      if (arpHeld.length === 0) stopArpLoop();
-    }
   }
-
-  function startArpLoop() {
-    if (arpTimer) return;
+}
+function toggleSeq() {
+  if (!ctx) startAudio();
+  seqOn = !seqOn;
+  document.getElementById('bSeq').classList.toggle('on', seqOn);
+  if (seqOn) {
+    sIdx = 0;
     const tick = () => {
-      if (!arpOn || arpHeld.length === 0) return stopArpLoop();
-      if (arpLastNote !== null) noteOff(arpLastNote);
-      const mode = document.getElementById('arpMode').value;
-      let note = arpHeld[0];
-      if (mode === 'up') note = arpHeld[arpIdx % arpHeld.length];
-      else if (mode === 'down') note = arpHeld[arpHeld.length - 1 - (arpIdx % arpHeld.length)];
-      else if (mode === 'updown') {
-        const cycle = arpHeld.length > 1 ? arpHeld.length * 2 - 2 : 1;
-        const pos = arpIdx % cycle;
-        note = pos < arpHeld.length ? arpHeld[pos] : arpHeld[cycle - pos];
-      } else {
-        note = arpHeld[Math.floor(Math.random() * arpHeld.length)];
-      }
-      arpIdx++;
-      arpLastNote = note;
-      noteOn(note, 96);
-      const bpm = parseInt(document.getElementById('bpmSlider').value, 10) || 120;
-      const rate = parseInt(document.getElementById('arpRate').value, 10) || 2;
-      arpTimer = setTimeout(() => { arpTimer = null; tick(); }, (60000 / bpm) / rate);
+      if (!seqOn) return;
+      for (let r = 0; r < 8; r++) if (seq[r][sIdx]) playPad(PADS[r].id);
+      renderSeq();
+      const bpm = +document.getElementById('bpm').value || 120;
+      sIdx = (sIdx + 1) % 16;
+      sTimer = setTimeout(tick, (60000 / bpm) / 4);
     };
     tick();
+  } else { clearTimeout(sTimer); renderSeq(); }
+}
+
+async function connectMidi() {
+  log(t().midiClick);
+  document.getElementById('sMidi').textContent = t().statusMidiConnecting;
+  if (typeof navigator.requestMIDIAccess !== 'function') {
+    document.getElementById('sMidi').textContent = t().statusMidiNoSupport;
+    log(t().noMidiApi);
+    return;
   }
-
-  function stopArpLoop() {
-    if (arpTimer) { clearTimeout(arpTimer); arpTimer = null; }
-    if (arpLastNote !== null) { noteOff(arpLastNote); arpLastNote = null; }
-    arpIdx = 0;
+  try {
+    const m = await navigator.requestMIDIAccess();
+    const syncInputs = (notifyChange = false) => {
+      const ins = [...m.inputs.values()];
+      ins.forEach(i => { i.onmidimessage = ev => onMidi(ev, i.name); });
+      const names = ins.map(i => i.name).join(', ');
+      lastMidiNames = names;
+      document.getElementById('sMidi').textContent = ins.length ? t().statusMidiConnected(names) : t().statusMidiNone;
+      document.getElementById('bMidi').classList.toggle('on', ins.length > 0);
+      if (notifyChange) log(t().midiDevChange(ins.length ? names : t().statusMidiNone));
+      return ins;
+    };
+    const ins = syncInputs(false);
+    m.onstatechange = () => syncInputs(true);
+    log(ins.length ? t().midiConnectedLog(ins.map(i => i.name).join(', ')) : t().midiNoneLog);
+  } catch (e) {
+    document.getElementById('sMidi').textContent = t().statusMidiError;
+    log(t().midiErrLog(e && e.message ? e.message : String(e)));
   }
+}
 
-  const seqData = Array.from({ length: 8 }, () => Array(16).fill(false));
-  let seqPlaying = false, seqStep = 0, seqTimer = null;
+function onMidi(ev, port) {
+  const [st, d1, d2] = ev.data;
+  const cmd = st & 0xf0;
+  const ch = (st & 0x0f) + 1;
 
-  function renderSeq() {
-    const grid = document.getElementById('seqGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    for (let r = 0; r < 8; r++) {
-      const p = PADS[r];
-      const lbl = document.createElement('div');
-      lbl.className = 'seq-label';
-      lbl.textContent = `${p.id} ${p.name}`;
-      grid.appendChild(lbl);
-      for (let c = 0; c < 16; c++) {
-        const st = document.createElement('div');
-        st.className = 'seq-step' + (c % 4 === 0 ? ' beat' : '') + (seqData[r][c] ? ' on' : '') + (seqPlaying && seqStep === c ? ' current' : '');
-        st.addEventListener('click', () => {
-          seqData[r][c] = !seqData[r][c];
-          st.classList.toggle('on', seqData[r][c]);
-        });
-        grid.appendChild(st);
+  if (cmd === 0x90 && d2 > 0) {
+    if (mode === 'pad' && selPad) {
+      padMap[selPad] = d1; savePads();
+      log(t().padMapped(selPad, d1));
+      selPad = null; renderPads(); return;
+    }
+    const pad = PADS.find(p => padMap[p.id] === d1);
+    if (pad && (ch === 10 || (d1 >= 36 && d1 <= 51) || padMap[pad.id] !== pad.n)) {
+      log(t().padHitLog(pad.id, d1, port)); playPad(pad.id); return;
+    }
+    log(t().noteOnLog(d1, d2, ch)); pressNote(d1, d2, true);
+  } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
+    pressNote(d1, 0, false);
+  } else if (cmd === 0xB0) {
+    if (mode === 'knob' && selKnob) {
+      const kDef = KNOBS.find(x => x.k === selKnob);
+      knobMap[selKnob] = d1; saveKnobs();
+      log(t().knobMapped(kDef ? kDef.l : selKnob, d1, d2));
+      selKnob = null; renderKnobs(); return;
+    }
+    const hits = [];
+    KNOBS.forEach(x => {
+      if (knobMap[x.k] === d1) {
+        hits.push(x.l);
+        setKnob(x.k, x.min + (d2 / 127) * (x.max - x.min));
       }
-    }
+    });
+    log(t().ccLog(d1, d2, ch, hits.join(', ')));
   }
+}
 
-  function toggleSeq() {
-    ensureAudio();
-    seqPlaying = !seqPlaying;
-    const btn = document.getElementById('btnSeqPlay');
-    if (btn) btn.classList.toggle('active', seqPlaying);
-    if (seqPlaying) {
-      seqStep = 0;
-      const loop = () => {
-        if (!seqPlaying) return;
-        for (let r = 0; r < 8; r++) if (seqData[r][seqStep]) playPadSound(PADS[r].id);
-        renderSeq();
-        const bpm = parseInt(document.getElementById('bpmSlider').value, 10) || 120;
-        seqStep = (seqStep + 1) % 16;
-        seqTimer = setTimeout(loop, (60000 / bpm) / 4);
-      };
-      loop();
-    } else {
-      clearTimeout(seqTimer);
-      renderSeq();
-    }
-  }
+document.getElementById('bLang').addEventListener('click', () => {
+  lang = lang === 'pl' ? 'ru' : 'pl';
+  applyLanguage();
+});
+document.getElementById('bAudio').addEventListener('click', () => { startAudio(); noteOn(60, 95); setTimeout(() => noteOff(60), 180); });
+document.getElementById('bMidi').addEventListener('click', connectMidi);
+document.getElementById('bLearnPad').addEventListener('click', function () {
+  mode = mode === 'pad' ? null : 'pad'; selPad = null; selKnob = null;
+  this.classList.toggle('learn', mode === 'pad'); document.getElementById('bLearnKnob').classList.remove('learn');
+  renderPads(); renderKnobs();
+});
+document.getElementById('bLearnKnob').addEventListener('click', function () {
+  mode = mode === 'knob' ? null : 'knob'; selKnob = null; selPad = null;
+  this.classList.toggle('learn', mode === 'knob'); document.getElementById('bLearnPad').classList.remove('learn');
+  renderPads(); renderKnobs();
+});
+document.getElementById('bResetPads').addEventListener('click', () => { padMap = defaultPads(); savePads(); renderPads(); log(t().padsResetLog); });
+document.getElementById('bResetKnobs').addEventListener('click', () => { knobMap = defaultKnobs(); saveKnobs(); renderKnobs(); log(t().knobsResetLog); });
+document.getElementById('wave').addEventListener('change', e => { cfg.wave = e.target.value; voices.forEach(v => v.osc.type = cfg.wave); });
+document.getElementById('vol').addEventListener('input', e => { setKnob('drive', parseFloat(e.target.value)); });
+document.getElementById('bArp').addEventListener('click', function () {
+  arp = !arp;
+  this.textContent = arp ? t().arpOn : t().arpOff;
+  this.classList.toggle('on', arp);
+});
+document.getElementById('bSeq').addEventListener('click', toggleSeq);
+document.getElementById('bClearSeq').addEventListener('click', () => { seq.forEach(r => r.fill(false)); renderSeq(); });
+document.getElementById('bDemo').addEventListener('click', () => {
+  seq.forEach(r => r.fill(false));
+  [0,4,8,12].forEach(i => seq[0][i] = true);
+  [4,12].forEach(i => seq[1][i] = true);
+  [0,2,4,6,8,10,12,14].forEach(i => seq[3][i] = true);
+  renderSeq();
+});
+document.getElementById('bClearLog').addEventListener('click', () => { if (logEl) logEl.innerHTML = ''; });
 
-  async function connectMidi() {
-    logMidi('Kliknięto POŁĄCZ MIDI...');
-    ensureAudio();
-    const pill = document.getElementById('statusMidi');
-    const btn = document.getElementById('btnMidi');
-    if (!navigator.requestMIDIAccess) {
-      if (pill) { pill.textContent = 'MIDI: BRAK WSPARCIA (użyj Chrome/Edge)'; pill.className = 'pill err'; }
-      return logMidi('Ta przeglądarka nie obsługuje Web MIDI API.');
-    }
-    try {
-      const midi = await navigator.requestMIDIAccess({ sysex: false });
-      const inputs = Array.from(midi.inputs.values());
-      if (inputs.length === 0) {
-        if (pill) { pill.textContent = 'MIDI: BRAK URZĄDZEŃ'; pill.className = 'pill warn'; }
-        logMidi('Brak podłączonych urządzeń MIDI. Podłącz M-VAVE SMK-25 II i kliknij ponownie.');
-      } else {
-        inputs.forEach(inp => { inp.onmidimessage = (ev) => onMidiMsg(ev, inp.name); });
-        if (pill) { pill.textContent = `MIDI: POŁĄCZONO (${inputs.length})`; pill.className = 'pill ok'; }
-        if (btn) btn.classList.add('active');
-        logMidi(`Połączono porty: ${inputs.map(i => i.name).join(', ')}`);
-      }
-      midi.onstatechange = () => connectMidi();
-    } catch (err) {
-      if (pill) { pill.textContent = 'MIDI: ZABLOKOWANE'; pill.className = 'pill err'; }
-      logMidi(`Błąd Web MIDI: ${err.message}`);
-    }
-  }
+const down = new Set();
+window.addEventListener('keydown', e => {
+  if (e.repeat || ['INPUT','SELECT'].includes(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  const pad = PADS.find(p => p.k === k);
+  if (pad) { playPad(pad.id); return; }
+  if (PC[k] != null && !down.has(k)) { down.add(k); pressNote(PC[k], 100, true); }
+});
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (PC[k] != null) { down.delete(k); pressNote(PC[k], 0, false); }
+});
 
-  window.studioStartAudio = function () {
-    logMidi('Kliknięto WŁĄCZ DŹWIĘK...');
-    ensureAudio();
-    noteOn(60, 90);
-    setTimeout(() => noteOff(60), 180);
-  };
-  window.studioConnectMidi = connectMidi;
-
-  function onMidiMsg(ev, portName) {
-    const [status, d1, d2] = ev.data;
-    const cmd = status & 0xf0;
-    const ch = (status & 0x0f) + 1;
-    if (cmd === 0x90 && d2 > 0) {
-      if (learningMode === 'pads' && selectedLearnPad) {
-        padMap[selectedLearnPad] = d1;
-        savePadMap();
-        logMidi(`Przypisano ${selectedLearnPad} -> MIDI ${d1} (ch ${ch})`);
-        selectedLearnPad = null;
-        renderPads();
-        return;
-      }
-      const matchedPad = PADS.find(p => padMap[p.id] === d1);
-      if (matchedPad && (d1 >= 36 && d1 <= 51 || ch === 10 || padMap[matchedPad.id] !== matchedPad.defaultNote)) {
-        logMidi(`NOTE ON ${d1} (vel ${d2}, ch ${ch}) -> ${matchedPad.id} [${portName}]`);
-        playPadSound(matchedPad.id);
-        return;
-      }
-      logMidi(`NOTE ON ${d1} (vel ${d2}, ch ${ch}) [${portName}]`);
-      handleNoteInput(d1, d2, true);
-    } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
-      handleNoteInput(d1, 0, false);
-    } else if (cmd === 0xB0) {
-      if (learningMode === 'knobs' && selectedLearnKnob) {
-        knobMap[selectedLearnKnob] = d1;
-        saveKnobMap();
-        logMidi(`Przypisano pokrętło ${selectedLearnKnob} -> CC ${d1}`);
-        selectedLearnKnob = null;
-        renderKnobs();
-        return;
-      }
-      KNOBS.forEach(k => {
-        if (knobMap[k.key] === d1) {
-          const val = k.min + (d2 / 127) * (k.max - k.min);
-          applyParam(k.key, val);
-        }
-      });
-      logMidi(`CC ${d1} = ${d2} (ch ${ch}) [${portName}]`);
-    }
-  }
-
-  document.getElementById('btnAudio')?.addEventListener('click', window.studioStartAudio);
-  document.getElementById('btnMidi')?.addEventListener('click', connectMidi);
-  document.getElementById('btnLearnPads')?.addEventListener('click', (e) => {
-    learningMode = learningMode === 'pads' ? null : 'pads';
-    selectedLearnPad = null; selectedLearnKnob = null;
-    e.currentTarget.classList.toggle('active', learningMode === 'pads');
-    document.getElementById('btnLearnKnobs')?.classList.remove('active');
-    renderPads(); renderKnobs();
-  });
-  document.getElementById('btnLearnKnobs')?.addEventListener('click', (e) => {
-    learningMode = learningMode === 'knobs' ? null : 'knobs';
-    selectedLearnKnob = null; selectedLearnPad = null;
-    e.currentTarget.classList.toggle('active', learningMode === 'knobs');
-    document.getElementById('btnLearnPads')?.classList.remove('active');
-    renderPads(); renderKnobs();
-  });
-  document.getElementById('btnResetPads')?.addEventListener('click', () => {
-    PADS.forEach(p => padMap[p.id] = p.defaultNote);
-    savePadMap(); renderPads(); logMidi('Zresetowano mapę padów.');
-  });
-  document.getElementById('btnResetKnobs')?.addEventListener('click', () => {
-    KNOBS.forEach(k => knobMap[k.key] = k.cc);
-    saveKnobMap(); renderKnobs(); logMidi('Zresetowano mapę pokręteł CC.');
-  });
-  document.getElementById('waveSelect')?.addEventListener('change', e => params.wave = e.target.value);
-  document.getElementById('masterVol')?.addEventListener('input', e => {
-    params.master = parseFloat(e.target.value);
-    if (masterGain && ctx) masterGain.gain.setTargetAtTime(params.master, ctx.currentTime, 0.02);
-  });
-  document.getElementById('btnArp')?.addEventListener('click', (e) => {
-    arpOn = !arpOn;
-    e.currentTarget.textContent = arpOn ? 'ARP: WŁ' : 'ARP: WYŁ';
-    e.currentTarget.classList.toggle('active', arpOn);
-    if (!arpOn) stopArpLoop();
-  });
-  document.getElementById('bpmSlider')?.addEventListener('input', e => {
-    const v = document.getElementById('bpmVal');
-    if (v) v.textContent = e.target.value;
-  });
-  document.getElementById('btnSeqPlay')?.addEventListener('click', toggleSeq);
-  document.getElementById('btnSeqClear')?.addEventListener('click', () => { seqData.forEach(r => r.fill(false)); renderSeq(); });
-  document.getElementById('btnSeqDemo')?.addEventListener('click', () => {
-    seqData.forEach(r => r.fill(false));
-    [0,4,8,12].forEach(i => seqData[0][i] = true);
-    [4,12].forEach(i => seqData[1][i] = true);
-    [0,2,4,6,8,10,12,14].forEach(i => seqData[3][i] = true);
-    seqData[4][14] = true;
-    renderSeq();
-  });
-  document.getElementById('btnClearLog')?.addEventListener('click', () => { if (logEl) logEl.innerHTML = ''; });
-
-  const pressedPC = new Set();
-  window.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
-    const k = e.key.toLowerCase();
-    const pad = PADS.find(p => p.key === k);
-    if (pad) { playPadSound(pad.id); return; }
-    if (PC_KEYS[k] !== undefined && !pressedPC.has(k)) {
-      pressedPC.add(k);
-      handleNoteInput(PC_KEYS[k], 100, true);
-    }
-  });
-  window.addEventListener('keyup', (e) => {
-    const k = e.key.toLowerCase();
-    if (PC_KEYS[k] !== undefined) {
-      pressedPC.delete(k);
-      handleNoteInput(PC_KEYS[k], 0, false);
-    }
-  });
-
-  try { renderKnobs(); } catch (e) { logMidi('Błąd renderKnobs: ' + e.message); }
-  try { renderPads(); } catch (e) { logMidi('Błąd renderPads: ' + e.message); }
-  try { renderPiano(); } catch (e) { logMidi('Błąd renderPiano: ' + e.message); }
-  try { renderSeq(); } catch (e) { logMidi('Błąd renderSeq: ' + e.message); }
-})();
+logEl.innerHTML = t().readyLog;
+try { renderPiano(); } catch (err) { log(t().pageErr(err.message)); }
+try { renderSeq(); } catch (err) { log(t().pageErr(err.message)); }
+try { applyLanguage(); } catch (err) { log(t().pageErr(err.message)); }
 </script>
 </body>
 </html>
