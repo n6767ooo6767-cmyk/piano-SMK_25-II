@@ -337,8 +337,10 @@ const logEl = document.getElementById('log');
 function log(m) {
   if (!logEl) return;
   const ts = new Date().toLocaleTimeString(lang === 'pl' ? 'pl-PL' : 'ru-RU');
-  const lines = logEl.innerHTML.split('<br>').filter(Boolean).slice(0, 20);
-  logEl.innerHTML = [`[${ts}] ${m}`, ...lines].join('<br>');
+  const line = document.createElement('div');
+  line.textContent = `[${ts}] ${String(m)}`;
+  logEl.prepend(line);
+  while (logEl.children.length > 21) logEl.lastElementChild.remove();
 }
 
 window.addEventListener('error', e => {
@@ -830,7 +832,7 @@ try {
 function sendMidiMessage(bytes) {
   try { if (midiAccess) midiAccess.outputs.forEach(out => out.send(bytes)); } catch (e) { log(t().pageErr(e.message || e)); }
   if (bluetoothCharacteristic) {
-    const packet = new Uint8Array([0x80, ...bytes]);
+    const packet = new Uint8Array([0x80, 0x80, ...bytes]);
     const write = bluetoothCharacteristic.writeValueWithoutResponse
       ? bluetoothCharacteristic.writeValueWithoutResponse(packet)
       : bluetoothCharacteristic.writeValue(packet);
@@ -915,7 +917,7 @@ document.getElementById('bBluetooth').addEventListener('click', connectBluetooth
 document.getElementById('pitchStrip').addEventListener('input', e => updatePitchStrip(e.target.value));
 document.getElementById('modStrip').addEventListener('input', e => updateModStrip(e.target.value));
 
-logEl.innerHTML = t().readyLog;
+logEl.textContent = t().readyLog;
 try { renderPiano(); } catch (err) { log(t().pageErr(err.message)); }
 try { renderSeq(); } catch (err) { log(t().pageErr(err.message)); }
 try { applyLanguage(); } catch (err) { log(t().pageErr(err.message)); }
